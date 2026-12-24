@@ -1,0 +1,16 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.rulers": [80],
+  "[java]": {
+    "editor.defaultFormatter": "josevseb.google-java-format-for-vs-code",
+    "editor.rulers": [100]
+  },
+  // Keep in step with google-java-format.version in services/account/pom.xml.
+  "java.format.settings.google.version": "2.0.0",
+  "[markdown]": { "editor.formatOnSave": false },
+  "[git-commit]": { "editor.rulers": [72] },
+  "prettier.requireConfig": true,
+  "eslint.workingDirectories": ["web"],
+  "java.configuration.updateBuildConfiguration": "automatic"
+}

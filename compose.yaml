@@ -1,0 +1,24 @@
+name: cinema
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: cinema_account
+      POSTGRES_USER: cinema_account
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      # Reachable from this machine only.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Since version 18 the image keeps its data in a versioned folder below this path.
+      - account-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cinema_account -d cinema_account"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  account-db:

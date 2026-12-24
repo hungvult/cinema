@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: account
+  config:
+    # The repo-root .env, seen from services/account. Environment variables win over it.
+    import: "optional:file:../../.env[.properties][encoding=utf-8]"
+  threads:
+    virtual:
+      # A slow client then holds only its connection, not one of a few server threads.
+      enabled: true
+  jackson:
+    factory:
+      constraints:
+        read:
+          # Bodies are parsed before they are validated, so limit them here.
+          max-document-length: 16384
+  servlet:
+    multipart:
+      enabled: false
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/cinema_account
+    username: cinema_account
+    password: ${DB_PASSWORD}
+    hikari:
+      # Fail quickly instead of holding requests for 30 seconds while the database is down.
+      connection-timeout: 5000 # milliseconds
+      data-source-properties:
+        # Server details can quote whole rows, which would put password hashes in the log.
+        logServerErrorDetail: false
+  session:
+    timeout: 30m
+    servlet:
+      # Not "error": when sessions cannot be read, the error response must not need one.
+      filter-dispatcher-types: async, request
+    jdbc:
+      # Flyway creates the session tables.
+      initialize-schema: never
+
+server:
+  # Reachable from this machine only, unless set otherwise.
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: 8081
+  request:
+    header:
+      forwarded:
+        # Clients can forge forwarded headers; rate limits rely on the real peer address.
+        strategy: none
+  tomcat:
+    # The CSRF filter reads form parameters, which Tomcat would accept up to 2 MB.
+    max-http-form-post-size: 16KB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+      probes:
+        enabled: false
+
+account:
+  cookie-secure: ${COOKIE_SECURE:true}
+  first-admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+    name: ${ADMIN_NAME:}

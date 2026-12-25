@@ -4,8 +4,9 @@
 
 - **Last updated**: 2026-12-25
 - **Run / test**: see `README.md`
-- **Last verified**: 128 service tests, 100 web tests, and registration, login,
-  logout and staff creation in a browser. All CI jobs passed on GitHub.
+- **Last verified**: 182 service tests, 142 web tests, and registration, login,
+  logout, staff creation and password change in a browser. CI has not run on the
+  password change yet.
 - **Goal and stage**: accounts and login - ready to use on one machine
 
 ## Locked decisions
@@ -15,8 +16,8 @@
 
 ## Known limits
 
-- An admin knows the first password of a staff account, because nobody can
-  change or reset a password yet.
+- An admin knows the first password of a staff account until that person
+  changes it, and nothing forces them to. Nobody can reset a forgotten password.
 - Very common passwords are accepted. Sessions have no maximum age, only an
   idle limit of 30 minutes.
 - More than 5 logins for one account at the same moment can get a false 429.
@@ -32,8 +33,7 @@
 
 ## Next steps
 
-1. Password change
-2. Move `web/` to `apps/web/`, add `apps/staff/`, then films, rooms, showtimes
+1. Move `web/` to `apps/web/`, add `apps/staff/`, then films, rooms, showtimes
    and booking. This is the second service, so it also needs the gateway
    described in `docs/adr/0003`.
-3. Projection room: `equipment` service and simulators
+2. Projection room: `equipment` service and simulators

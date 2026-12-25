@@ -4,7 +4,8 @@ A cinema system: ticket sales for customers, management tools for staff, and
 monitoring and control of (simulated) projection room equipment.
 
 What works today: accounts. Customers register, log in and log out. An admin
-creates staff accounts. Films, tickets and equipment come later.
+creates staff accounts. Everyone can change their own password. Films, tickets
+and equipment come later.
 
 | Part | Folder | Built with |
 |---|---|---|
@@ -31,6 +32,11 @@ Needs Docker with Compose v2.
 If a container is reported as unhealthy, `docker compose logs account` shows
 the reason. If the very first start was interrupted, run
 `docker compose down --volumes` (deletes all data) and start again.
+
+If the log only says `exec ... operation not permitted`, Docker was installed as
+a snap on Ubuntu, which refuses the `no-new-privileges` option in
+`compose.yaml`. Install Docker from a package (`docker.io` or Docker's own)
+instead.
 
 The database passwords are set when the database is first created. Changing
 them in `.env` later does not change the database.
@@ -78,4 +84,4 @@ whole system in Docker.
 The Compose file is meant for one machine. A real server also needs HTTPS with
 HSTS in front, `COOKIE_SECURE=true`, backups, and a trusted path for the client
 address from that HTTPS proxy to the service, because rate limits rely on it.
-Users cannot change or reset a password yet.
+Users cannot reset a forgotten password yet.

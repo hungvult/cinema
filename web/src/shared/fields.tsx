@@ -30,10 +30,11 @@ export function PasswordField({ label, ...rest }: Omit<FieldProps, "type">) {
         <button
           type="button"
           className="text-button"
-          aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
           onClick={() => setVisible(!visible)}
         >
-          {visible ? "Ẩn" : "Hiện"}
+          {visible ? "Ẩn" : "Hiện"}{" "}
+          {/* Not an aria-label, which lookups by label would find beside the input. */}
+          <span className="visually-hidden">{label.toLowerCase()}</span>
         </button>
       </div>
       <FieldInput id={id} {...rest} type={visible ? "text" : "password"} />

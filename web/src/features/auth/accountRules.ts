@@ -30,10 +30,16 @@ export function validateAccount(
   } else if (!/^[^@]+@[^@]+$/.test(email))
     errors.email = "Email không đúng định dạng.";
 
-  if (!password) errors.password = "Vui lòng nhập mật khẩu.";
-  else if (password.length < 12 || password.length > 128) {
-    errors.password = "Mật khẩu phải có từ 12 đến 128 ký tự.";
-  }
+  const invalid = passwordError(password);
+  if (invalid) errors.password = invalid;
 
   return errors;
+}
+
+/** The rules for a password that someone chooses. */
+export function passwordError(password: string): string | undefined {
+  if (!password) return "Vui lòng nhập mật khẩu.";
+  if (password.length < 12 || password.length > 128)
+    return "Mật khẩu phải có từ 12 đến 128 ký tự.";
+  return undefined;
 }

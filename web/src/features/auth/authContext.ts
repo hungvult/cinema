@@ -23,6 +23,11 @@ export interface Auth {
    */
   logOut: () => Promise<void>;
   becomeGuest: () => void;
+  /** Keeps this session and ends the other sessions of the user. */
+  changePassword: (passwords: {
+    currentPassword: string;
+    newPassword: string;
+  }) => Promise<void>;
   /** Runs a call that needs a session and notices when the session is gone. */
   withSession: <T>(call: () => Promise<T>) => Promise<T>;
 }

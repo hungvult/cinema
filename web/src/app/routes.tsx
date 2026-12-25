@@ -1,6 +1,7 @@
 import type { RouteObject } from "react-router";
 import { AdminUsersPage } from "../features/admin-users/AdminUsersPage";
 import { AuthProvider } from "../features/auth/AuthProvider";
+import { ChangePasswordPage } from "../features/auth/ChangePasswordPage";
 import { GuestOnly, RequireLogin } from "../features/auth/guards";
 import { LoginPage } from "../features/auth/LoginPage";
 import { RegisterPage } from "../features/auth/RegisterPage";
@@ -28,7 +29,10 @@ export const routes: RouteObject[] = [
       },
       {
         element: <RequireLogin />,
-        children: [{ path: "/admin/users", element: <AdminUsersPage /> }],
+        children: [
+          { path: "/account/password", element: <ChangePasswordPage /> },
+          { path: "/admin/users", element: <AdminUsersPage /> },
+        ],
       },
       { path: "*", element: <NotFoundPage /> },
     ],

@@ -4,6 +4,7 @@ import com.cinema.account.auth.AttemptLimiter.Attempt;
 import com.cinema.account.error.ApiException;
 import com.cinema.account.error.ErrorCode;
 import com.cinema.account.user.CreateUserRequest;
+import com.cinema.account.user.Credentials;
 import com.cinema.account.user.Role;
 import com.cinema.account.user.User;
 import com.cinema.account.user.UserResponse;
@@ -95,9 +96,22 @@ class AuthController {
       @Valid @RequestBody LoginRequest body,
       HttpServletRequest request,
       HttpServletResponse response) {
-    User user = loginService.authenticate(body.email(), body.password(), request.getRemoteAddr());
-    startSession(user, request, response);
-    return UserResponse.of(user);
+    Credentials credentials =
+        loginService.authenticate(body.email(), body.password(), request.getRemoteAddr());
+    startSession(credentials.user(), request, response);
+    boolean valid = false;
+    try {
+      valid = loginService.isStillValid(credentials);
+    } finally {
+      // Also when the check itself fails.
+      if (!valid) {
+        new SecurityContextLogoutHandler().logout(request, response, null);
+      }
+    }
+    if (!valid) {
+      throw new ApiException(ErrorCode.BAD_CREDENTIALS);
+    }
+    return UserResponse.of(credentials.user());
   }
 
   @PostMapping("/logout")

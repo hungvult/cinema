@@ -4,7 +4,6 @@ import com.cinema.account.auth.AttemptLimiter.Attempt;
 import com.cinema.account.error.ApiException;
 import com.cinema.account.error.ErrorCode;
 import com.cinema.account.user.Credentials;
-import com.cinema.account.user.User;
 import com.cinema.account.user.UserRepository;
 import java.time.Clock;
 import java.time.Duration;
@@ -37,22 +36,23 @@ class LoginService {
     this.unknownUserHash = passwordEncoder.encode(UUID.randomUUID().toString());
   }
 
-  User authenticate(String email, String password, String address) {
+  /** Returns the account with the hash that matched, for {@link #isStillValid}. */
+  Credentials authenticate(String email, String password, String address) {
     var account = new Account(email, address);
     Attempt byAddress = addressLimiter.acquire(address);
     Attempt byAccount = null;
     boolean checked = false;
     try {
       byAccount = accountLimiter.acquire(account);
-      Optional<User> user = findByCredentials(email, password);
+      Optional<Credentials> credentials = findByCredentials(email, password);
       checked = true;
-      if (user.isEmpty()) {
+      if (credentials.isEmpty()) {
         // The email is left out: it is raw input, and people type passwords into that field.
         log.warn("Failed login from address {}", address);
         throw new ApiException(ErrorCode.BAD_CREDENTIALS);
       }
       accountLimiter.clear(account);
-      return user.get();
+      return credentials.get();
     } finally {
       // Nothing was learned about the password, for example because the database is down.
       if (!checked) {
@@ -64,12 +64,20 @@ class LoginService {
     }
   }
 
-  private Optional<User> findByCredentials(String email, String password) {
+  /**
+   * False when the password was changed after it matched. To be asked once the session is stored: a
+   * change that is committed by then is noticed here, and a later one ends the session itself.
+   */
+  boolean isStillValid(Credentials credentials) {
+    return users.isCurrentHash(credentials.user().id(), credentials.passwordHash());
+  }
+
+  private Optional<Credentials> findByCredentials(String email, String password) {
     Optional<Credentials> found = users.findCredentialsByEmail(email);
     // Also hash for unknown emails, so that the response time does not reveal them.
     boolean matches =
         passwordEncoder.matches(
             password, found.map(Credentials::passwordHash).orElse(unknownUserHash));
-    return matches ? found.map(Credentials::user) : Optional.empty();
+    return matches ? found : Optional.empty();
   }
 }

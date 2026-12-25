@@ -33,6 +33,8 @@ spring:
       # Not "error": when sessions cannot be read, the error response must not need one.
       filter-dispatcher-types: async, request
     jdbc:
+      # Login relies on its session being stored before it checks the password a last time.
+      flush-mode: immediate
       # Flyway creates the session tables.
       initialize-schema: never
 

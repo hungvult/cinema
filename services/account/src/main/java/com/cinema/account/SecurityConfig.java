@@ -43,7 +43,7 @@ class SecurityConfig {
                 .permitAll()
                 .requestMatchers("/api/auth/register", "/api/auth/login")
                 .permitAll()
-                .requestMatchers("/api/auth/me", "/api/auth/logout")
+                .requestMatchers("/api/auth/me", "/api/auth/logout", "/api/auth/password")
                 .authenticated()
                 .requestMatchers("/api/admin/**")
                 .hasRole("ADMIN")

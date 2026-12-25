@@ -5,7 +5,7 @@
 - **Last updated**: 2026-12-24
 - **Run / test**: see `README.md`
 - **Last verified**: 128 service tests, 100 web tests, and registration, login,
-  logout and staff creation in a browser. The CI workflow has not run on GitHub.
+  logout and staff creation in a browser. All CI jobs passed on GitHub.
 - **Goal and stage**: accounts and login - ready to use on one machine
 
 ## Locked decisions

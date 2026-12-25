@@ -158,7 +158,7 @@ describe("login", () => {
 
     await waitFor(() => expect(currentPath()).toMatch(/^\/login\?/));
     expect(
-      screen.getByText("Hãy đăng nhập để mở trang này."),
+      await screen.findByText("Hãy đăng nhập để mở trang này."),
     ).toBeInTheDocument();
     await logIn(actor);
 

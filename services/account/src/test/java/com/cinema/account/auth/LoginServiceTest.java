@@ -74,7 +74,8 @@ class LoginServiceTest {
     }
 
     mockUserFound();
-    assertThat(service.authenticate(EMAIL, "right", ADDRESS)).isEqualTo(USER);
+    assertThat(service.authenticate(EMAIL, "right", ADDRESS))
+        .isEqualTo(new Credentials(USER, "hash"));
   }
 
   @Test

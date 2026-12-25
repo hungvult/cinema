@@ -11,6 +11,7 @@
   "[markdown]": { "editor.formatOnSave": false },
   "[git-commit]": { "editor.rulers": [72] },
   "prettier.requireConfig": true,
+  "npm.packageManager": "pnpm",
   "eslint.workingDirectories": ["web"],
   "java.configuration.updateBuildConfiguration": "automatic"
 }

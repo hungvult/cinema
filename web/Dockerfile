@@ -1,9 +1,11 @@
 FROM node:26-alpine AS build
 WORKDIR /build
-COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+COPY package.json pnpm-lock.yaml ./
+# package.json holds the pnpm version, such as pnpm@1.2.3.
+RUN npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")" \
+    && pnpm install --frozen-lockfile
 COPY . .
-RUN npm run build
+RUN pnpm build
 
 FROM nginxinc/nginx-unprivileged:1.30-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf

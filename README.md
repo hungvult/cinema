@@ -37,13 +37,14 @@ them in `.env` later does not change the database.
 
 ## Develop
 
-Needs Docker, Java 25 and Node.js 26. Stop the containers first
+Needs Docker, Java 25, Node.js 26 and pnpm (`npm install --global pnpm`; it
+switches to the version the project names by itself). Stop the containers first
 (`docker compose down`), because the ports are the same.
 
 ```sh
 docker compose up --wait postgres             # database only
 cd services/account && ./mvnw spring-boot:run # port 8081
-cd web && npm ci && npm run dev               # port 5173, another terminal
+cd web && pnpm install && pnpm dev            # port 5173, another terminal
 ```
 
 On Windows, run these in Git Bash. In PowerShell 7 or newer, use `.\mvnw.cmd`
@@ -51,8 +52,8 @@ in place of `./mvnw`.
 
 | Check | `services/account` | `web` |
 |---|---|---|
-| Format the code | `./mvnw spotless:apply` | `npm run format` |
-| All checks | `./mvnw verify` (needs Docker) | `npm run format:check && npm run lint && npm test && npm run build` |
+| Format the code | `./mvnw spotless:apply` | `pnpm format` |
+| All checks | `./mvnw verify` (needs Docker) | `pnpm format:check && pnpm lint && pnpm test && pnpm build` |
 
 On macOS some service tests need a second loopback address:
 `sudo ifconfig lo0 alias 127.0.0.2`.

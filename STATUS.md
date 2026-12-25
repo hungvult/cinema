@@ -11,7 +11,7 @@
 ## Locked decisions
 
 - `docs/adr/0001` microservices, `0002` stack, `0003` server sessions, `0004`
-  separate customer and staff apps
+  separate customer and staff apps, `0005` pnpm
 
 ## Known limits
 

@@ -2,7 +2,7 @@
 
 ## Verify anchor
 
-- **Last updated**: 2026-12-24
+- **Last updated**: 2026-12-25
 - **Run / test**: see `README.md`
 - **Last verified**: 128 service tests, 100 web tests, and registration, login,
   logout and staff creation in a browser. All CI jobs passed on GitHub.
@@ -10,7 +10,8 @@
 
 ## Locked decisions
 
-- `docs/adr/0001` microservices, `0002` stack, `0003` server sessions
+- `docs/adr/0001` microservices, `0002` stack, `0003` server sessions, `0004`
+  separate customer and staff apps
 
 ## Known limits
 
@@ -29,7 +30,10 @@
   screen readers
 - The VS Code settings in a real editor
 
-## Next step
+## Next steps
 
-Password change, then films, rooms, showtimes and booking. A second service
-needs the gateway described in `docs/adr/0003`.
+1. Password change
+2. Move `web/` to `apps/web/`, add `apps/staff/`, then films, rooms, showtimes
+   and booking. This is the second service, so it also needs the gateway
+   described in `docs/adr/0003`.
+3. Projection room: `equipment` service and simulators

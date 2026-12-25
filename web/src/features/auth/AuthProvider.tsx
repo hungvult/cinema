@@ -12,9 +12,18 @@ import { AuthContext, type Auth, type AuthState } from "./authContext";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: "loading" });
-  // Raised whenever someone logs in or out. An answer to an earlier request
-  // says nothing about the session that exists now.
+  // Raised whenever someone logs in or out, or the server replaces the session
+  // ID. An answer to an earlier request says nothing about the session that
+  // exists now.
   const session = useRef(0);
+  // The session whose ID the server may be replacing right now. A request with
+  // the old ID can fail before the new one arrives. The answer to the change
+  // tells whether the session is really gone.
+  const changingIn = useRef<number | null>(null);
+  // From the click on logout until its answer. A session that turns out to be
+  // gone is no news then, and must not open the login page.
+  const leaving = useRef(false);
+  const lastTurn = useRef<Promise<unknown>>(Promise.resolve());
   const userId = useRef<number | null>(null);
   const latestCheck = useRef(0);
 
@@ -22,6 +31,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session.current += 1;
     userId.current = next.status === "user" ? next.user.id : null;
     setState(next);
+  }, []);
+
+  /**
+   * Runs the calls that replace or end the session one after another. Otherwise
+   * a logout could miss the session that a password change is just creating.
+   */
+  const inTurn = useCallback((call: () => Promise<void>): Promise<void> => {
+    const turn = lastTurn.current.then(call);
+    lastTurn.current = turn.catch(() => undefined);
+    return turn;
   }, []);
 
   /** Asks the server who is logged in, while the screen stays as it is. */
@@ -37,7 +56,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (user.id === userId.current) setState(next);
       else enter(next);
     } catch (error) {
-      if (outdated()) return;
+      if (outdated() || leaving.current || askedIn === changingIn.current)
+        return;
       if (isApiError(error, "UNAUTHENTICATED") && userId.current !== null) {
         enter({ status: "guest", expired: true });
       } else {
@@ -57,6 +77,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", handleVisibility);
   }, [check]);
 
+  const withSession = useCallback(
+    async <T,>(call: () => Promise<T>): Promise<T> => {
+      const askedIn = session.current;
+      try {
+        return await call();
+      } catch (error) {
+        if (
+          askedIn === session.current &&
+          askedIn !== changingIn.current &&
+          !leaving.current
+        ) {
+          if (isApiError(error, "UNAUTHENTICATED")) {
+            enter({ status: "guest", expired: true });
+          } else if (isApiError(error, "FORBIDDEN")) void check();
+        }
+        throw error;
+      }
+    },
+    [check, enter],
+  );
+
   // Apart from the state, so that callers can rely on stable functions.
   const actions = useMemo<Omit<Auth, "state">>(
     () => ({
@@ -73,30 +114,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         enter({ status: "user", user });
       },
       async logOut() {
+        leaving.current = true;
         try {
-          await apiPost("/api/auth/logout");
-        } catch (error) {
-          // The session was already gone, which is what the user wanted.
-          if (!isApiError(error, "UNAUTHENTICATED")) throw error;
+          await inTurn(async () => {
+            try {
+              await apiPost("/api/auth/logout");
+            } catch (error) {
+              // The session was already gone, which is what the user wanted.
+              if (!isApiError(error, "UNAUTHENTICATED")) throw error;
+            }
+            enter({ status: "loading" });
+          });
+        } finally {
+          leaving.current = false;
         }
-        enter({ status: "loading" });
       },
       becomeGuest: () => enter({ status: "guest", expired: false }),
-      async withSession(call) {
-        const askedIn = session.current;
-        try {
-          return await call();
-        } catch (error) {
-          if (askedIn === session.current) {
-            if (isApiError(error, "UNAUTHENTICATED")) {
-              enter({ status: "guest", expired: true });
-            } else if (isApiError(error, "FORBIDDEN")) void check();
-          }
-          throw error;
-        }
-      },
+      changePassword: (passwords) =>
+        inTurn(async () => {
+          if (userId.current === null)
+            throw new Error("Logged out before the password change was sent");
+          await withSession(async () => {
+            changingIn.current = session.current;
+            try {
+              await apiPost("/api/auth/password", passwords);
+            } finally {
+              changingIn.current = null;
+            }
+          });
+          session.current += 1;
+          void check();
+        }),
+      withSession,
     }),
-    [check, enter],
+    [check, enter, inTurn, withSession],
   );
   const auth = useMemo(() => ({ ...actions, state }), [actions, state]);
 

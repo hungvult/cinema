@@ -66,6 +66,7 @@ function AccountNav({ isAdmin }: { isAdmin: boolean }) {
     <>
       <nav className="nav" aria-label="Điều hướng">
         {isAdmin && <NavLink to="/admin/users">Tài khoản</NavLink>}
+        <NavLink to="/account/password">Đổi mật khẩu</NavLink>
         <button
           type="button"
           className="button button-quiet"
